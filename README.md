@@ -127,7 +127,7 @@ cd xr-multicast-2.0.0-linux-x86_64
 ```
 
 - **USB access:** the rule ([`70-xr-multicast-adb.rules`](packaging/linux/70-xr-multicast-adb.rules)) matches the standard ADB USB interface, so every headset brand works, including models missing from `android-udev-rules`.
-- **Video decoding:** XR MultiCast loads the system FFmpeg (libavcodec 59–62, i.e. FFmpeg 5–8), which most desktops already have. If H.265/AV1 show as unsupported, install it, e.g. `sudo apt install libavcodec-extra` (Ubuntu) or `ffmpeg-libs` from RPM Fusion (Fedora). For hardware decoding, install your GPU's VA-API driver (`mesa-va-drivers`, `intel-media-va-driver`). H.264 always works through the built-in OpenH264 decoder.
+- **Video decoding:** XR MultiCast loads the system FFmpeg (libavcodec 59–63, i.e. FFmpeg 5–9), which most desktops already have. If H.265/AV1 show as unsupported, install it, e.g. `sudo apt install libavcodec-extra` (Ubuntu) or `ffmpeg-libs` from RPM Fusion (Fedora). For hardware decoding, install your GPU's VA-API driver (`mesa-va-drivers`, `intel-media-va-driver`). H.264 always works through the built-in OpenH264 decoder.
 
 ### Android
 
