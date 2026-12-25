@@ -4,15 +4,16 @@
 //! their leading fields. The layouts were checked against the public headers of
 //! every supported release (`libavcodec/packet.h`, `libavutil/frame.h`,
 //! `libavutil/version.h` from FFmpeg `release/5.1`, `6.0`, `6.1`, `7.0`, `7.1`,
-//! `8.0` and `8.1`) and with `offsetof()` compiled against those headers:
+//! `8.0`, `8.1`, `9.0` and `9.1`) and with `offsetof()` compiled against those headers:
 //!
-//! - `AVPacket` up to `flags` is identical in libavcodec 59–62.
+//! - `AVPacket` up to `flags` is identical in libavcodec 59–63.
 //! - `AVFrame` up to `colorspace` comes in three layouts, selected by the
 //!   libavutil major: 57/58 (FFmpeg 5.x/6.x), 59 (7.x: `coded_picture_number`,
-//!   `display_picture_number`, `reordered_opaque`, `channel_layout` removed) and 60
-//!   (8.x: `key_frame`, `interlaced_frame`, `top_field_first`,
-//!   `palette_has_changed` removed). FFmpeg only appends fields within a major, so
-//!   the prefix is stable for every minor of a major.
+//!   `display_picture_number`, `reordered_opaque`, `channel_layout` removed) and
+//!   60 (8.x) and 61 (9.x), which share the same prefix (`key_frame`,
+//!   `interlaced_frame`, `top_field_first`, `palette_has_changed` removed).
+//!   FFmpeg only appends fields within a major, so the prefix is stable for every
+//!   minor of a major.
 //!
 //! `AVCodecContext` is opaque: settings go through AVOptions. The only exceptions
 //! are the three fields hardware decoding needs and AVOptions can't set
@@ -34,7 +35,7 @@ pub type AVFrame = c_void;
 pub type AVDictionary = c_void;
 pub type AVBufferRef = c_void;
 
-/// `AVCodecHWConfig` (identical in libavcodec 59–62). Returned by `avcodec_get_hw_config`.
+/// `AVCodecHWConfig` (identical in libavcodec 59–63). Returned by `avcodec_get_hw_config`.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct AVCodecHWConfig {
@@ -76,6 +77,7 @@ impl CodecCtxOffsets {
             60 => (48, 152, 864, 668, 712),
             61 => (48, 192, 560, 688, 144),
             62 => (48, 192, 560, 688, 140),
+            63 => (48, 192, 560, 688, 140),
             _ => return None,
         };
         Some(CodecCtxOffsets {
@@ -105,7 +107,7 @@ impl CodecCtxOffsets {
     }
 }
 
-/// Leading fields of `AVPacket` (identical in libavcodec 59, 60, 61 and 62).
+/// Leading fields of `AVPacket` (identical in libavcodec 59, 60, 61, 62 and 63).
 /// Always allocated by `av_packet_alloc`; never construct or size this type.
 #[repr(C)]
 pub struct AVPacket {
@@ -222,7 +224,7 @@ pub struct AVFrameV59 {
     pub colorspace: c_int,
 }
 
-/// `AVFrame` prefix for libavutil 60 (FFmpeg 8.x).
+/// `AVFrame` prefix for libavutil 60 (FFmpeg 8.x) and 61 (FFmpeg 9.x).
 #[repr(C)]
 pub struct AVFrameV60 {
     pub data: [*mut u8; AV_NUM_DATA_POINTERS],
@@ -266,7 +268,7 @@ impl FrameLayout {
         match major {
             57 | 58 => Some(FrameLayout::V57),
             59 => Some(FrameLayout::V59),
-            60 => Some(FrameLayout::V60),
+            60 | 61 => Some(FrameLayout::V60),
             _ => None,
         }
     }
@@ -393,6 +395,7 @@ mod tests {
             offsets!(AVFrameV60),
             (64, 104, 108, 116, 136, 276, 280, 292)
         );
+        assert_eq!(FrameLayout::for_avutil_major(61), Some(FrameLayout::V60));
     }
 
     /// `AVCodecContext` offsets from `scripts/check-ffmpeg-layouts.sh` (identical on
@@ -415,11 +418,13 @@ mod tests {
             assert_eq!(o(60), Some((48, 152, 864, 668, 712))); // 6.0, 6.1
             assert_eq!(o(61), Some((48, 192, 560, 688, 144))); // 7.0, 7.1
             assert_eq!(o(62), Some((48, 192, 560, 688, 140))); // 8.0, 8.1
+            assert_eq!(o(63), Some((48, 192, 560, 688, 140))); // 9.0, 9.1
         } else {
             assert_eq!(o(62), None);
+            assert_eq!(o(63), None);
         }
         assert_eq!(o(58), None);
-        assert_eq!(o(63), None);
+        assert_eq!(o(64), None);
         assert_eq!(std::mem::size_of::<AVCodecHWConfig>(), 12);
         assert_eq!(offset_of!(AVCodecHWConfig, methods), 4);
         assert_eq!(offset_of!(AVCodecHWConfig, device_type), 8);

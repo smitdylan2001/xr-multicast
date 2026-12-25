@@ -6,6 +6,13 @@ All notable changes to XR MultiCast are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- FFmpeg 9 support: libavcodec 63 / libavutil 61 are accepted. The `AVFrame`
+  prefix is identical to FFmpeg 8 and the `AVCodecContext` hardware-decoding
+  offsets were verified against the FFmpeg 9.0/9.1 headers, with VA-API tested
+  on H.264, H.265 and H.265 10-bit.
+
 ## [2.0.0] - 2026-11-20
 
 The first native release. XR MultiCast is rewritten in Rust as one app for

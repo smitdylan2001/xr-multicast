@@ -1046,7 +1046,7 @@ fn line_rows(
             sum += v * y as f64;
             wsum += v;
         }
-        (wsum > 50.0).then(|| (x, sum / wsum))
+        (wsum > 50.0).then_some((x, sum / wsum))
     })
     .collect()
 }

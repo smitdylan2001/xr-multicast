@@ -1,8 +1,8 @@
 //! FFmpeg backend: `libavcodec` / `libavutil` loaded at runtime with `libloading`.
 //!
 //! Nothing is linked at build time, so the crate builds everywhere and works
-//! without FFmpeg (falling back to OpenH264). Supported: libavcodec 59–62
-//! (FFmpeg 5.x–8.x). Unknown majors are refused because the `AVFrame` layout we
+//! without FFmpeg (falling back to OpenH264). Supported: libavcodec 59–63
+//! (FFmpeg 5.x–9.x). Unknown majors are refused because the `AVFrame` layout we
 //! read could differ.
 //!
 //! Hardware decoding (see [`hw`]): the decoder gets `hw_device_ctx` and a
@@ -27,7 +27,13 @@ use crate::{Codec, ColorInfo, DecodeError, Decoder, DecoderOptions, Frame, Pixel
 use sys::*;
 
 /// (libavcodec major, libavutil major, FFmpeg release), newest first.
-const MAJORS: [(u32, u32, &str); 4] = [(62, 60, "8"), (61, 59, "7"), (60, 58, "6"), (59, 57, "5")];
+const MAJORS: [(u32, u32, &str); 5] = [
+    (63, 61, "9"),
+    (62, 60, "8"),
+    (61, 59, "7"),
+    (60, 58, "6"),
+    (59, 57, "5"),
+];
 
 /// A loaded FFmpeg. Lives for the whole process (kept in a static).
 pub struct Lib {
@@ -126,7 +132,7 @@ pub fn lib() -> Option<&'static Lib> {
         match &lib {
             Some(l) => tracing::info!("decoder: {} from {}", l.describe(), l.path.display()),
             None => tracing::info!(
-                "decoder: no supported FFmpeg found (libavcodec 59-62); using OpenH264 only"
+                "decoder: no supported FFmpeg found (libavcodec 59-63); using OpenH264 only"
             ),
         }
         lib

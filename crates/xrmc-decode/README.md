@@ -16,13 +16,13 @@ for frame in dec.push(&packet, pts_us, is_key, is_config)? { /* upload */ }
 
 1. **FFmpeg, loaded at runtime** with `libloading` (never linked or bundled by the
    build). H.264 (`h264`), H.265 (`hevc`, 8 and 10 bit), AV1 (`libdav1d`, else
-   `libaom-av1`, 8 and 10 bit). Supported: libavcodec 59–62 / libavutil 57–60
-   (FFmpeg 5.x–8.x); other majors are refused. Hardware decoding through FFmpeg's
+   `libaom-av1`, 8 and 10 bit). Supported: libavcodec 59–63 / libavutil 57–61
+   (FFmpeg 5.x–9.x); other majors are refused. Hardware decoding through FFmpeg's
    hwaccels when available (see below).
    Search order, newest major first in each place:
    `$XRMC_FFMPEG_DIR`, `<exe dir>/ffmpeg`, (macOS: `<exe>/../Frameworks`,
    `<exe>/../lib`), `<exe dir>`, (macOS: Homebrew/MacPorts dirs), then the system
-   library path (`libavcodec.so.62`, `libavcodec.62.dylib`, `avcodec-62.dll`, …),
+   library path (`libavcodec.so.63`, `libavcodec.63.dylib`, `avcodec-63.dll`, …),
    then unversioned names (Android).
 2. **OpenH264** (H.264 only), via the `openh264` crate. On Linux (x86_64 and
    aarch64 boards) it is compiled from source, so it is always available. Other
@@ -119,7 +119,7 @@ Only the leading fields of `AVPacket` and `AVFrame` are read or written. There a
 - **Written:** `opaque`, `get_format`, `hw_device_ctx`.
 - **Read in `get_format`:** `profile`, `sw_pix_fmt`.
 
-These offsets differ between majors (59: 48/152/872, 60: 48/152/864, 61 and 62: 48/192/560 for the written fields). Other safeguards:
+These offsets differ between majors (59: 48/152/872, 60: 48/152/864, 61, 62 and 63: 48/192/560 for the written fields; `profile`/`sw_pix_fmt`: 61 688/144, 62 and 63 688/140). Other safeguards:
 
 - Hardware decoding is refused on unverified majors and on 32-bit targets.
 - A fresh context is checked for the expected defaults before anything is written.
@@ -127,12 +127,14 @@ These offsets differ between majors (59: 48/152/872, 60: 48/152/864, 61 and 62: 
 
 How the layouts were verified:
 
-- **Headers:** checked with `offsetof()` against the official headers of FFmpeg 5.1, 6.0, 6.1, 7.0, 7.1, 8.0 and 8.1.
+- **Headers:** checked with `offsetof()` against the official headers of FFmpeg 5.1, 6.0, 6.1, 7.0, 7.1, 8.0, 8.1, 9.0 and 9.1.
   - x86_64 Linux: compiled and run.
   - x86_64 Windows (LLP64), aarch64 macOS and aarch64 Linux: cross-compiled with `zig cc`; all identical.
   - Run `scripts/check-ffmpeg-layouts.sh` to repeat this. The `layouts_match_ffmpeg_headers` and `codec_context_offsets_match_ffmpeg_headers` unit tests pin the offsets.
   - At runtime, `get_format_reads_profile_and_sw_pix_fmt` checks the values read against the loaded library.
 - **Full test suite, run against real libraries:**
+  - FFmpeg 9.1.3 (libavcodec 63, minimal shared build, with VA-API)
+  - FFmpeg 9.1 (libavcodec 63, system copy on CachyOS, with VA-API)
   - FFmpeg 8.1.2 (the system copy, with VA-API)
   - FFmpeg 7.1.5 (libavcodec 61, a BtbN LGPL shared build, with VA-API)
   - FFmpeg 7.1.1 (libavcodec 61, from a Unity package; no hwaccels)

@@ -350,7 +350,7 @@ fn probe(lib: &'static Lib) -> HwSupport {
     };
     let (Some(fns), Some(_)) = (&lib.hw, lib.ctx_offsets) else {
         return HwSupport::none(format!(
-            "not available with libavcodec {} on this target (verified: 59-62, 64-bit)",
+            "not available with libavcodec {} on this target (verified: 59-63, 64-bit)",
             lib.avcodec_version >> 16
         ));
     };
